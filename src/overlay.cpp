@@ -822,11 +822,8 @@ void init_system_info(){
 
       cpusched = read_line("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");
 
-      const char* ld_preload = getenv("LD_PRELOAD");
-      if (ld_preload)
-         unsetenv("LD_PRELOAD");
-
 #if 0 // glxinfo is not available in SRT and causes a lot of log spam
+      #error "If glxinfo callout is re-enabled, restore LD_PRELOAD workaround around this block"
       const char* mangohud_recursion = getenv("MANGOHUD_RECURSION");
       if (!mangohud_recursion) {
          setenv("MANGOHUD_RECURSION", "1", 1);
@@ -836,7 +833,7 @@ void init_system_info(){
       } else {
          driver = "MangoHud glxinfo recursion detected";
       }
-#endif
+#endif // glxinfo
 
 // Get WINE version
 
@@ -876,14 +873,20 @@ void init_system_info(){
                findVersion << "\"" << dir << "/wine\" --version";
             else
                findVersion << "\"" << dir << "/wine64\" --version";
+            const char* ld_preload = getenv("LD_PRELOAD");
+            if (ld_preload)
+               unsetenv("LD_PRELOAD");
             const char *wine_env = getenv("WINELOADERNOEXEC");
             if (wine_env)
                unsetenv("WINELOADERNOEXEC");
+
             wineVersion = exec(findVersion.str());
             trim(wineVersion);
             SPDLOG_DEBUG("WINE version: {}", wineVersion);
             if (wine_env)
                setenv("WINELOADERNOEXEC", wine_env, 1);
+            if (ld_preload)
+               setenv("LD_PRELOAD", ld_preload, 1);
          }
       }
       else {
@@ -891,9 +894,6 @@ void init_system_info(){
       }
 
       check_for_vkbasalt_and_gamemode();
-
-      if (ld_preload)
-         setenv("LD_PRELOAD", ld_preload, 1);
 
       SPDLOG_DEBUG("Ram:{}", ram);
       SPDLOG_DEBUG("Cpu:{}", cpu);
