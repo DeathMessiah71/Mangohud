@@ -779,15 +779,17 @@ void init_system_info(){
       trim(os);
       cpusched = read_line("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");
 
+#if 0 // glxinfo is not available in SRT and causes a lot of log spam
       const char* mangohud_recursion = getenv("MANGOHUD_RECURSION");
       if (!mangohud_recursion) {
          setenv("MANGOHUD_RECURSION", "1", 1);
-         // driver = exec("glxinfo -B | sed -n 's/^OpenGL version.*: \\(.*\\)/\\1/p' | sed 's/([^)]*)//g;s/  / /g'");
-         // trim(driver);
+         driver = exec("glxinfo -B | sed -n 's/^OpenGL version.*: \\(.*\\)/\\1/p' | sed 's/([^)]*)//g;s/  / /g'");
+         trim(driver);
          unsetenv("MANGOHUD_RECURSION");
       } else {
          driver = "MangoHud glxinfo recursion detected";
       }
+#endif
 
 // Get WINE version
 
